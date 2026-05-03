@@ -467,9 +467,19 @@ useEffect(() => {
   
       const result = await response.json()
   
-      // Remove optimistic message - real-time subscription will add the real one
+      // Confirm optimistic message locally so it doesn't disappear if realtime
+      // is delayed/missed. Realtime insert (same id) will be deduped.
       setMessages((prev) => {
-        const updated = prev.filter(msg => msg.id !== tempId)
+        const updated = prev.map((msg) =>
+          msg.id === tempId
+            ? {
+                ...msg,
+                id: result.message_id ?? msg.id,
+                is_optimistic: false,
+                failed: false,
+              }
+            : msg,
+        )
         updateConversationCache(selectedUser.id, updated)
         return updated
       })

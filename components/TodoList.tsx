@@ -290,8 +290,11 @@ const TodoList: React.FC = () => {
   useEffect(() => {
     if (!currentUserId) return
 
+    // Use a unique channel name per effect run to avoid reusing an already
+    // subscribed channel (which throws when attaching new postgres callbacks).
+    const channelName = `tasks:${currentUserId}:${Date.now()}:${Math.random().toString(36).slice(2)}`
     const channel = supabase
-      .channel(`tasks:${currentUserId}`)
+      .channel(channelName)
       .on(
         "postgres_changes",
         {
